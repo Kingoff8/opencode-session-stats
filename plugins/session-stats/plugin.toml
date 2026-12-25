@@ -1,6 +1,6 @@
 id = "session-stats"
 name = "Session stats"
-version = "1.4.0"
+version = "1.4.1"
 contract = "1.22"
 description = "Shows tokens per second, session cost and cache hit above the composer, with the widget draggable between left, center and right, and in the session header"
 entry = "init.js"

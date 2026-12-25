@@ -416,7 +416,7 @@ state.messagePages[sid] = [
 let pill = pillInfo(sid, "/tmp");
 assert.strictEqual(pill.label, "20 tok/s \u00b7 $0.073 \u00b7 cache 85.71%", "paid pill label: " + pill.label);
 assert.strictEqual(pill.icon, "bolt");
-assert.strictEqual(pill.tone, undefined);
+assert.strictEqual(pill.tone, "accent", "idle pill icon is accent blue, like the header chip");
 assert.strictEqual(modelCalls().length, 0, "paid session must not read /api/model");
 assert.strictEqual(activeLaneOf(pill.dock), "left", "widget starts in the left lane");
 assert.strictEqual(findKind(pill.drag, "pill"), pill.pill, "drag item wraps the pill");
@@ -426,6 +426,11 @@ assert.deepStrictEqual(texts(header), ["bolt", "20 tok/s", "\u00b7", "$0.073", "
 assert.strictEqual(header.args[0].role, "button");
 assert.strictEqual(typeof header.args[0].onHover, "function", "header chip opens details on hover");
 assert.strictEqual(typeof header.args[0].onPress, "function", "header chip pins details on click");
+// Header chip colors match the native pill: accent bolt while idle, one neutral text color for the label.
+assert.strictEqual(header.args[1][0].args[1].color, "text-interactive", "idle header bolt matches the pill accent blue");
+for (const child of header.args[1].slice(1)) {
+    assert.strictEqual(child.args[1].color, "text-chrome", "header label uses one neutral text color");
+}
 assert.strictEqual(design.slots.header.render(view, { sessionId: sid, compact: true }), null, "compact header hidden");
 
 let panel = panelOf(sid, "/tmp");
@@ -525,12 +530,15 @@ assert.strictEqual(pendingAt11000.length, 1, "one coalesced ticker while streami
 runPendingTick();
 pill = pillInfo(sid, "/tmp");
 assert.strictEqual(pill.label, "100 tok/s \u00b7 $0.073 \u00b7 cache 85.71%", "live pill label: " + pill.label);
-assert.strictEqual(pill.tone, "success");
+assert.strictEqual(pill.tone, "success", "live pill icon turns green");
 panel = panelOf(sid, "/tmp");
 assert.deepStrictEqual(texts(findRow(panel, "stats-speed")), ["Speed", "100 tok/s \u00b7 live"]);
 let liveHeader = design.slots.header.render(view, { sessionId: sid, directory: "/tmp", compact: false });
 assert.deepStrictEqual(texts(liveHeader), ["bolt", "100 tok/s", "\u00b7", "$0.073", "\u00b7", "cache 85.71%"]);
-assert.strictEqual(liveHeader.args[1][0].args[1].color, "status-success");
+assert.strictEqual(liveHeader.args[1][0].args[1].color, "status-success", "live header bolt turns green");
+for (const child of liveHeader.args[1].slice(1)) {
+    assert.strictEqual(child.args[1].color, "text-chrome", "live header numbers stay neutral like the pill label");
+}
 
 // Unrelated session's deltas do not affect this session.
 emit("session.text.delta", { sessionID: "ses_other", assistantMessageID: "msg_x", delta: "z".repeat(4000) });
@@ -562,7 +570,7 @@ state.now = 11200;
 emit("session.step.streamed", { sessionID: sid, assistantMessageID: "msg_3" });
 pill = pillInfo(sid, "/tmp");
 assert.strictEqual(pill.label, "200 tok/s \u00b7 $0.073 \u00b7 cache 88.89%", "settled pill label: " + pill.label);
-assert.strictEqual(pill.tone, undefined);
+assert.strictEqual(pill.tone, "accent", "settled pill icon returns to accent blue");
 panel = panelOf(sid, "/tmp");
 assert.deepStrictEqual(texts(findRow(panel, "stats-average")), ["Average", "68 tok/s"]);
 assert.deepStrictEqual(texts(findRow(panel, "stats-cache")), ["Cache hit", "88.89%"]);

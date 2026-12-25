@@ -1,3 +1,8 @@
+# Session stats 1.4.1 — 25.12.2026
+
+- Both widgets now use the same colors: the bolt icon is accent blue while idle and green while a reply streams, and the label text uses one neutral color everywhere.
+- The header chip no longer turns its speed numbers green on its own, and cost and cache use the same full-strength text color as speed, so the header chip and the bottom pill look identical in every state.
+
 # Session stats 1.4.0 for OpenCode Desktop — 25.12.2026
 
 - Settings page: Session stats in the settings sidebar, with switches for the top header widget, the bottom widget above the composer, tokens per second, cost, cache hit and details on hover, plus a position control (left, center, right) for the bottom widget.

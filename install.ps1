@@ -102,7 +102,7 @@ $srcContext = Join-Path $repo "plugins\context-plus"
 New-Item -ItemType Directory -Force -Path (Join-Path $AppDir "plugins") | Out-Null
 if (Test-Path $statsDir) { Remove-Item $statsDir -Recurse -Force }
 Copy-Item $srcStats $statsDir -Recurse -Force
-Write-Host "Installed Session stats 1.4.0 -> $statsDir"
+Write-Host "Installed Session stats 1.4.1 -> $statsDir"
 
 if (-not $NoContext) {
     if (-not (Test-Path (Join-Path $srcContext "plugin.toml"))) {

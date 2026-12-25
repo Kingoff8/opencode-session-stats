@@ -1074,7 +1074,7 @@ module.exports = plugin.defineWindow((ctx) => {
                 : EM_DASH;
         const rows = [
             ui.row({ key: "stats-heading", w: "full", gap: 6, align: "center", pb: 2 }, [
-                ui.icon("bolt", { size: 14, color: stats.live ? "status-success" : "accent" }),
+                ui.icon("bolt", { size: 14, color: stats.live ? "status-success" : "text-interactive" }),
                 ui.text(I18n.T("title"), {
                     size: 12,
                     weight: "semibold",
@@ -1196,10 +1196,11 @@ module.exports = plugin.defineWindow((ctx) => {
             key: WIDGET_KEY,
             text: label,
             icon: "bolt",
+            // Same color rules as the header chip: accent while idle, success while a reply streams.
+            // The native pill colors only its icon; text stays neutral, so the header chip uses
+            // the same neutral text color and does not tint numbers green on its own.
+            tone: stats.live ? "success" : "accent",
         };
-        if (stats.live) {
-            pillProps.tone = "success";
-        }
         return ui.dragItem(
             {
                 key: "stats-drag",
@@ -1434,15 +1435,23 @@ module.exports = plugin.defineWindow((ctx) => {
                 `stats-header-${sessionId}`,
                 `${changed.Version()}:${I18n.Locale().id}:${settingsKey()}:${stats.live ? 1 : 0}:${stats.estimated ? 1 : 0}:${speed}:${cost}:${cache == null ? "-" : cache}`,
                 () => {
+                    // The native pill colors only its bolt (accent while idle, success while live) and
+                    // draws its label in one neutral color. The header chip follows the same rules so
+                    // both widgets always look alike: one text color, no green numbers on one side only.
+                    const ink = "text-chrome";
                     const dot = () =>
                         ui.text(MIDDLE_DOT, {
                             size: 13,
                             weight: "regular",
                             lineHeight: 20,
                             tracking: -0.04,
-                            color: "text-faint",
+                            color: ink,
                         });
-                    const children = [ui.icon("bolt", { size: 14, color: stats.live ? "status-success" : "accent" })];
+                    const children = [
+                        // text-interactive is the same soft blue the native pill's accent tone paints
+                        // its bolt with (p.accent), so the two widgets match in the idle state too.
+                        ui.icon("bolt", { size: 14, color: stats.live ? "status-success" : "text-interactive" }),
+                    ];
                     if (settings.speed) {
                         children.push(
                             ui.text(speed, {
@@ -1452,7 +1461,7 @@ module.exports = plugin.defineWindow((ctx) => {
                                 tracking: -0.04,
                                 tabular: true,
                                 noWrap: true,
-                                color: stats.live ? "status-success" : "text-chrome",
+                                color: ink,
                             })
                         );
                     }
@@ -1468,7 +1477,7 @@ module.exports = plugin.defineWindow((ctx) => {
                                 tracking: -0.04,
                                 tabular: true,
                                 noWrap: true,
-                                color: "text-muted",
+                                color: ink,
                             })
                         );
                     }
@@ -1479,12 +1488,12 @@ module.exports = plugin.defineWindow((ctx) => {
                         children.push(
                             ui.text(cache, {
                                 size: 13,
-                                weight: "regular",
+                                weight: "medium",
                                 lineHeight: 20,
                                 tracking: -0.04,
                                 tabular: true,
                                 noWrap: true,
-                                color: "text-muted",
+                                color: ink,
                             })
                         );
                     }
@@ -1492,9 +1501,9 @@ module.exports = plugin.defineWindow((ctx) => {
                         children.push(
                             ui.text(EM_DASH, {
                                 size: 13,
-                                weight: "regular",
+                                weight: "medium",
                                 lineHeight: 20,
-                                color: "text-faint",
+                                color: ink,
                             })
                         );
                     }

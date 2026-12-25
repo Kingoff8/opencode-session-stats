@@ -120,7 +120,7 @@ ensure_sources
 mkdir -p "$DATA_DIR/plugins"
 rm -rf "$STATS_DIR"
 cp -R "$ROOT/plugins/session-stats" "$STATS_DIR"
-echo "Installed Session stats 1.4.0 -> $STATS_DIR"
+echo "Installed Session stats 1.4.1 -> $STATS_DIR"
 
 if [ "$WITH_CONTEXT" = "1" ]; then
   if [ ! -f "$ROOT/plugins/context-plus/plugin.toml" ]; then
