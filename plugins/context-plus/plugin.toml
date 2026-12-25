@@ -1,0 +1,6 @@
+id = "context"
+name = "Context+"
+version = "1.0.0"
+contract = "1.22"
+description = "Context+ adds session cost and current tokens per second to the Context tab, with the same usage popover and header ring"
+entry = "init.js"
