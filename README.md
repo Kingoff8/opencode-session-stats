@@ -23,13 +23,23 @@
 
 Нужны OpenCode Desktop с поддержкой плагинов (контракт 1.22, проверено на версии 2.6.4) и `git`.
 
-**Windows (PowerShell):**
+**Windows (PowerShell), одна команда без git:**
+
+```powershell
+irm https://raw.githubusercontent.com/Kingoff8/opencode-session-stats/main/install.ps1 | iex
+```
+
+**macOS и Linux, одна команда без git:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Kingoff8/opencode-session-stats/main/install.sh | bash
+```
+
+**Из клона репозитория** (так доступны флаги установщика):
 
 ```powershell
 git clone https://github.com/Kingoff8/opencode-session-stats.git; cd opencode-session-stats; powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
-
-**macOS и Linux:**
 
 ```bash
 git clone https://github.com/Kingoff8/opencode-session-stats.git && cd opencode-session-stats && ./install.sh
@@ -44,6 +54,8 @@ git clone https://github.com/Kingoff8/opencode-session-stats.git && cd opencode-
 | Только Session stats, без замены встроенного Context | `-NoContext` | `--no-context` |
 | Удалить оба плагина | `-Uninstall` | `--uninstall` |
 | Указать папку приложения вручную | `-AppDir <путь>` | `--dir=<путь>` |
+
+Флаги работают при запуске локального скрипта из клона. Для установки без git параметры не нужны; в bash их можно передать так: `curl -fsSL https://raw.githubusercontent.com/Kingoff8/opencode-session-stats/main/install.sh | bash -s -- --no-context`.
 
 ## Куда ставятся файлы
 

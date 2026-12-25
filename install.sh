@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Installs Session stats and Context+ (an override of the built-in Context plugin) for OpenCode Desktop.
 #
-# Usage:
+# One command, downloads the latest plugins from GitHub:
+#   curl -fsSL https://raw.githubusercontent.com/Kingoff8/opencode-session-stats/main/install.sh | bash
+#
+# From a cloned repository:
 #   ./install.sh
 #   ./install.sh --no-context
 #   ./install.sh --uninstall
@@ -9,10 +12,18 @@
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 MODE="install"
 WITH_CONTEXT=1
 APP_DIR="${OC_APP_DIR:-}"
+CLEANUP=""
+
+cleanup() {
+  if [ -n "$CLEANUP" ] && [ -d "$CLEANUP" ]; then
+    rm -rf "$CLEANUP"
+  fi
+}
+trap cleanup EXIT
 
 for arg in "$@"; do
   case "$arg" in
@@ -29,6 +40,36 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+ensure_sources() {
+  if [ -f "$ROOT/plugins/session-stats/plugin.toml" ]; then
+    return 0
+  fi
+  local url="https://github.com/Kingoff8/opencode-session-stats/archive/refs/heads/main.tar.gz"
+  CLEANUP="$(mktemp -d)"
+  echo "Downloading plugins from $url"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$url" | tar -xz -C "$CLEANUP"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO- "$url" | tar -xz -C "$CLEANUP"
+  else
+    echo "curl or wget is required to download the plugins." >&2
+    exit 1
+  fi
+  local downloaded=""
+  local dir
+  for dir in "$CLEANUP"/opencode-session-stats-*/; do
+    if [ -f "$dir/plugins/session-stats/plugin.toml" ]; then
+      downloaded="${dir%/}"
+      break
+    fi
+  done
+  if [ -z "$downloaded" ]; then
+    echo "The downloaded archive does not contain the plugins." >&2
+    exit 1
+  fi
+  ROOT="$downloaded"
+}
 
 case "$(uname -s)" in
   Darwin)
@@ -74,10 +115,7 @@ if [ "$MODE" = "uninstall" ]; then
   exit 0
 fi
 
-if [ ! -f "$ROOT/plugins/session-stats/plugin.toml" ]; then
-  echo "Plugin sources are missing next to this script: $ROOT/plugins/session-stats" >&2
-  exit 1
-fi
+ensure_sources
 
 mkdir -p "$DATA_DIR/plugins"
 rm -rf "$STATS_DIR"

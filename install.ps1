@@ -1,6 +1,9 @@
 # Installs Session stats and Context+ (an override of the built-in Context plugin) for OpenCode Desktop.
 #
-# Usage:
+# One command, downloads the latest plugins from GitHub:
+#   irm https://raw.githubusercontent.com/Kingoff8/opencode-session-stats/main/install.ps1 | iex
+#
+# From a cloned repository:
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1 -NoContext
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
@@ -13,7 +16,45 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$repo = Split-Path -Parent $MyInvocation.MyCommand.Path
+$sourceUrl = "https://github.com/Kingoff8/opencode-session-stats/archive/refs/heads/main.zip"
+$scriptDir = ""
+$commandPath = $null
+if ($MyInvocation.MyCommand) {
+    $commandPath = $MyInvocation.MyCommand.Path
+}
+if ($commandPath) {
+    $scriptDir = Split-Path -Parent $commandPath
+}
+$repo = $scriptDir
+$tmpRoot = ""
+
+function Get-Sources {
+    param([string]$Dir)
+    if ($Dir -ne "" -and (Test-Path (Join-Path $Dir "plugins\session-stats\plugin.toml"))) {
+        return $Dir
+    }
+    $work = Join-Path ([System.IO.Path]::GetTempPath()) ("opencode-session-stats-" + [Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Force -Path $work | Out-Null
+    $zip = Join-Path $work "main.zip"
+    Write-Host "Downloading plugins from $sourceUrl"
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    } catch {
+    }
+    Invoke-WebRequest -Uri $sourceUrl -OutFile $zip -UseBasicParsing
+    Expand-Archive -Path $zip -DestinationPath $work -Force
+    $dirs = @(Get-ChildItem $work -Directory | Where-Object { Test-Path (Join-Path $_.FullName "plugins\session-stats\plugin.toml") })
+    if ($dirs.Count -eq 0) {
+        Write-Host "The downloaded archive does not contain the plugins."
+        exit 1
+    }
+    $script:tmpRoot = $work
+    return $dirs[0].FullName
+}
+
+if ($AppDir -eq "" -and $env:OC_APP_DIR) {
+    $AppDir = $env:OC_APP_DIR
+}
 
 if ($AppDir -eq "") {
     $names = @("rune-opencode.stable", "rune-opencode.beta", "rune-opencode")
@@ -54,12 +95,9 @@ if ($Uninstall) {
     exit 0
 }
 
+$repo = Get-Sources $repo
 $srcStats = Join-Path $repo "plugins\session-stats"
 $srcContext = Join-Path $repo "plugins\context-plus"
-if (-not (Test-Path (Join-Path $srcStats "plugin.toml"))) {
-    Write-Host "Plugin sources are missing next to this script: $srcStats"
-    exit 1
-}
 
 New-Item -ItemType Directory -Force -Path (Join-Path $AppDir "plugins") | Out-Null
 if (Test-Path $statsDir) { Remove-Item $statsDir -Recurse -Force }
@@ -75,6 +113,10 @@ if (-not $NoContext) {
     if (Test-Path $overrideDir) { Remove-Item $overrideDir -Recurse -Force }
     Copy-Item $srcContext $overrideDir -Recurse -Force
     Write-Host "Installed Context+ 1.0.0 -> $overrideDir (replaces the built-in Context plugin)"
+}
+
+if ($tmpRoot -ne "" -and (Test-Path $tmpRoot)) {
+    Remove-Item $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host ""
